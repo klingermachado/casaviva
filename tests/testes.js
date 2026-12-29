@@ -30,6 +30,12 @@ teste('arquivos guardados para uso sem internet existem', () => {
   }
 });
 
+teste('fotos ligadas existem na pasta', () => {
+  const codigo = fs.readFileSync(path.join(raiz, 'fotos.js'), 'utf8');
+  const fotos = new Function(codigo + '; return FOTOS;')();
+  Object.values(fotos).forEach(f => assert.ok(fs.existsSync(path.join(raiz, f)), f));
+});
+
 teste('manifesto permite instalar', () => {
   const m = JSON.parse(fs.readFileSync(path.join(raiz, 'manifest.webmanifest'), 'utf8'));
   assert.strictEqual(m.display, 'standalone');

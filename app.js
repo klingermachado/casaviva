@@ -78,10 +78,11 @@ function listaContatos(comAcoes) {
       : '') + '</li>').join('') + '</ul>';
 }
 
-const NUMEROS = '<div class="numeros"><a href="tel:192"><b>192</b><span>SAMU</span></a>' +
-  '<a href="tel:193"><b>193</b><span>Bombeiros</span></a>' +
-  '<a href="tel:190"><b>190</b><span>Polícia</span></a>' +
-  '<a href="tel:199"><b>199</b><span>Defesa Civil</span></a></div>';
+const NUMEROS = '<div class="numeros">' + [
+  ['192', 'SAMU', 'ambulancia'], ['193', 'Bombeiros', 'bombeiros'],
+  ['190', 'Polícia', 'policia'], ['199', 'Defesa Civil', 'defesa']
+].map(([numero, nome, carro]) => '<a href="tel:' + numero + '"><b>' + numero +
+  '</b><span>' + nome + '</span>' + veiculo(carro) + '</a>').join('') + '</div>';
 
 function fichaHtml(pessoa, contatos, desenho) {
   const fones = emOrdem(contatos).slice(0, 2).map(c =>
@@ -129,9 +130,11 @@ const TELAS = {
       .filter(([, campo]) => casa.casa[campo]);
     return {
       titulo: 'Início', menu: 'inicio',
-      topo: '<header class="topo"><div><p class="nome">CasaViva</p>' +
-        '<h1>Aconteceu alguma coisa?</h1><a class="socorro" href="#panico">Pânico' +
-        icone('seta') + '</a></div></header>',
+      topo: '<header class="topo' + (FOTOS.chegada ? ' com-foto' : '') +
+        '"><div><p class="nome">CasaViva</p>' +
+        '<h1>Aconteceu alguma coisa?</h1></div>' + cena('chegada', 'panorama') +
+        '<div class="base"><a class="socorro" href="#panico">' + icone('alerta') +
+        '<span>Pânico</span>' + icone('seta') + '</a></div></header>',
       corpo: (INSTALADO ? '' : '<a class="faixa" href="#instalar"><span>' +
         'Deixe o CasaViva na tela do seu aparelho</span>' + icone('seta') + '</a>') +
         NUMEROS +
@@ -157,10 +160,12 @@ const TELAS = {
   boasvindas() {
     return {
       titulo: 'Bem-vindo', classe: 'sem-menu',
-      topo: '<header class="topo"><div><p class="nome">CasaViva</p>' +
+      topo: '<header class="topo' + (FOTOS.chegada ? ' com-foto' : '') +
+        '"><div><p class="nome">CasaViva</p>' +
         '<h1>A sua casa pronta para uma emergência</h1>' +
         '<p>O que fazer, para quem ligar e onde fica cada coisa. ' +
-        'Funciona sem internet e nada sai do aparelho.</p></div></header>',
+        'Funciona sem internet e nada sai do aparelho.</p></div>' +
+        cena('chegada', 'panorama') + '</header>',
       corpo: '<div class="empilha">' +
         (INSTALADO ? '' : '<a class="botao" href="#instalar">Colocar na tela do aparelho</a>') +
         '<button class="botao' + (INSTALADO ? '' : ' claro') +
@@ -174,9 +179,10 @@ const TELAS = {
     return {
       titulo: 'Pânico', menu: 'panico',
       corpo: '<h1>O que está acontecendo?</h1><p class="apoio">Toque na situação. ' +
-        'Vem um passo de cada vez.</p><ul class="lista emergencia">' +
-        PLANOS.map((plano, i) => linha({href: '#plano-' + (i + 1),
-          desenho: plano.cenario, nome: plano.titulo})).join('') + '</ul>' + NUMEROS
+        'Vem um passo de cada vez.</p><div class="situacoes">' +
+        PLANOS.map((plano, i) => '<a href="#plano-' + (i + 1) + '">' +
+          cena(plano.cenario) + '<strong>' + esc(plano.titulo) + '</strong></a>')
+          .join('') + '</div><h2>Ligar agora</h2>' + NUMEROS
     };
   },
 
@@ -189,6 +195,7 @@ const TELAS = {
         '<a href="#panico" aria-label="Fechar">' + icone('fechar') + '</a></div>' +
         '<div class="marcas" id="marcas" aria-hidden="true">' +
         '<i></i>'.repeat(plano.passos.length) + '</div>' +
+        cena(plano.cenario, 'cena faixa-cena') +
         '<p class="contagem" id="contagem"></p>' +
         '<div class="passo" id="passo" aria-live="polite"></div>' +
         '<div><button class="ouvir" id="ouvir">' + icone('som') +
@@ -406,7 +413,7 @@ const TELAS = {
         '</ul><p style="margin-top:20px">Quem usa o CasaViva não precisa de nenhum ' +
         'deles. São só para quem programa.</p><p><a href="https://github.com/' +
         'klingermachado/casaviva">Ver o código e o passo a passo no GitHub</a></p>' +
-        '<p class="apoio">CasaViva, de Klinger M.</p>'
+        '<p class="apoio">Imagens ilustrativas, com pessoas fictícias.<br>CasaViva, de Klinger M.</p>'
     };
   }
 };
@@ -619,7 +626,8 @@ function mostrar() {
   document.body.className = tela.classe || '';
   $('topo').innerHTML = tela.topo || '';
   $('tela').innerHTML = tela.corpo;
-  $('cor').content = tela.topo || tela.classe === 'plano' ? '#b8101f'
+  $('cor').content = tela.classe === 'plano' || (tela.topo && !FOTOS.chegada) ? '#b8101f'
+    : tela.topo ? '#16191d'
     : getComputedStyle(document.body).backgroundColor;
   document.querySelectorAll('.menu a').forEach(elo => {
     const ativo = elo.hash === '#' + tela.menu;

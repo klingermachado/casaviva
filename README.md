@@ -132,7 +132,9 @@ HTML, CSS e JavaScript puros, sem biblioteca e sem etapa de montagem.
 - `tests/testes.js`: testes automáticos. Rodar com `node tests/testes.js`.
 - `dados.js`: planos de emergência e família inventada.
 - `qr.js`: gerador de QR Code.
-- `estilo.css` e `icones.js`: visual. A fonte Barlow está em `fonte`.
+- `estilo.css`, `icones.js` e `cenas.js`: visual e ilustrações.
+- `fotos.js`: diz qual foto da pasta `fotos` entra em cada tela. São imagens ilustrativas, com pessoas fictícias.
+- `fonte`: a letra Barlow.
 - `sw.js`: guarda tudo no aparelho para abrir sem internet. Ao mudar qualquer arquivo, aumente o número da `VERSAO`.
 - `manifest.webmanifest`: nome e ícone do aplicativo instalado.
 - `testar.py`: mostra o sistema no próprio celular enquanto se programa.
