@@ -1,0 +1,4 @@
+__pycache__/
+*backup*.json
+*copia*.txt
+*.db
