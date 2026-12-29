@@ -5,6 +5,7 @@
 
 const $ = id => document.getElementById(id);
 const CHAVE = 'casaviva';
+const CHAVE_COPIA = 'casaviva-copia';
 const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/.test(navigator.userAgent);
@@ -40,6 +41,14 @@ function dataLocal(dias) {
   d.setDate(d.getDate() + dias);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
     '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function ultimaCopia() {
+  try {
+    return localStorage.getItem(CHAVE_COPIA) || '';
+  } catch (erro) {
+    return '';
+  }
 }
 
 const dataBr = valor => valor.split('-').reverse().join('/');
@@ -182,7 +191,10 @@ const TELAS = {
         'Vem um passo de cada vez.</p><div class="situacoes">' +
         PLANOS.map((plano, i) => '<a href="#plano-' + (i + 1) + '">' +
           cena(plano.cenario) + '<strong>' + esc(plano.titulo) + '</strong></a>')
-          .join('') + '</div><h2>Ligar agora</h2>' + NUMEROS
+          .join('') + '</div><h2>Ligar agora</h2>' + NUMEROS +
+        '<p class="apoio" style="margin-top:24px">Orientação geral. Vale sempre o que o ' +
+        'atendente do 190, 192 ou 193 disser. <a href="#fontes">De onde vêm estes ' +
+        'passos</a></p>'
     };
   },
 
@@ -290,6 +302,8 @@ const TELAS = {
       {href: '#casa', desenho: 'casa', nome: 'A casa', apoio: 'Água, luz, gás, chave e vizinho'},
       {href: '#itens', desenho: 'onde', nome: 'Onde fica', apoio: 'Documentos, remédios e garantias'},
       {href: '#copia', desenho: 'copia', nome: 'Cópia e outro celular', apoio: 'Guardar, trazer de volta e passar para a família'},
+      {href: '#perdi', desenho: 'fone', nome: 'Perdi ou troquei de celular', apoio: 'O que fazer com os dados da casa'},
+      {href: '#apagar', desenho: 'fechar', nome: 'Apagar todos os dados', apoio: 'Para vender, dar ou devolver o aparelho'},
       {href: '#feito', desenho: 'documento-sumiu', nome: 'Como foi feito', apoio: 'Um sistema programado pelo celular'}
     ];
     if (!INSTALADO) {
@@ -305,8 +319,8 @@ const TELAS = {
     if (!pessoa) return TELAS.lista('pessoas');
     const texto = textoCartao(pessoa, casa.contatos);
     const desenho = QR.svg(texto);
-    const link = linkEtiqueta(location.href, pessoa, casa.contatos);
-    const etiqueta = etiquetaQueServe(link);
+    const sensivel = dadoSensivel([pessoa.alergia, pessoa['remédio'],
+      pessoa.observacao].join(' '));
     return {
       titulo: 'Cartão de ' + pessoa.nome, menu: 'pessoas',
       corpo: fichaHtml(pessoa, casa.contatos, desenho) + '<div class="nao-imprime">' +
@@ -318,23 +332,31 @@ const TELAS = {
         '<button class="botao claro" id="imprimir">Imprimir</button></div>' +
         '<p>Deixe um cartão na mochila, um na carteira e um na geladeira. ' +
         'O papel funciona até com o celular descarregado.</p>' +
-        '<div class="aviso">Quem achar o cartão lê tudo. Não escreva na observação ' +
-        'escola, endereço nem senha.</div><h2>Etiqueta NFC</h2>' +
+        '<div class="aviso">' + (sensivel ? '<strong>Confira antes de imprimir.</strong> ' +
+          'O cartão tem “' + esc(sensivel) + '”. Qualquer pessoa que achar vai ler. ' +
+          '<a href="#editar-pessoas-' + pessoa.id + '" style="color:inherit">Corrigir</a>'
+          : 'Quem achar o cartão lê tudo. Não escreva escola, endereço nem senha.') +
+        '</div><h2>Etiqueta NFC</h2>' +
         '<p>É opcional. Quem encostar o celular na etiqueta abre este cartão, com o botão ' +
         'de ligar. Precisa de internet no celular de quem encostar, por isso deixe o ' +
-        'cartão de papel junto.</p>' + (etiqueta
-          ? '<p>Compre a etiqueta <strong>' + etiqueta + '</strong>.</p>' +
-            ('NDEFReader' in window
-              ? '<button class="botao claro" id="gravar">Gravar etiqueta</button>'
-              : '<p>Copie o link e grave com um aplicativo gratuito, como o NFC Tools: ' +
-                'escolha gravar, adicionar registro, URL.</p>' +
-                '<button class="botao claro" id="copiar">Copiar link da etiqueta</button>') +
-            '<p style="margin-top:14px"><a href="' + esc(link) + '">Ver o que a pessoa vai ' +
-            'enxergar</a></p><p class="apoio">Mudou telefone ou remédio? Grave a etiqueta ' +
-            'de novo.</p>'
-          : '<p class="aviso">O cartão ficou grande demais para a etiqueta. Encurte a ' +
-            'observação.</p>') + '</div>',
-      depois: () => ligarCartao(pessoa, texto, link)
+        'cartão de papel junto.</p><div class="aviso"><strong>A etiqueta não tem senha.' +
+        '</strong> Qualquer celular que encostar lê o que estiver nela. Grave só o que ' +
+        'ajuda quem for socorrer.</div><h3>O que vai na etiqueta</h3>' +
+        '<ul class="marcar"><li>Nome e até dois telefones</li>' +
+        [['alergia', 'Alergia'], ['remédio', 'Remédio'], ['observacao', 'Observação']]
+          .filter(([campo]) => pessoa[campo]).map(([campo, nome]) => '<li><label>' +
+            '<input type="checkbox" data-parte="' + campo + '"' +
+            (campo === 'observacao' || dadoSensivel(pessoa[campo]) ? '' : ' checked') +
+            '><span>' + nome + ': ' + esc(pessoa[campo]) + '</span></label></li>').join('') +
+        '</ul><p id="etiqueta"></p>' + ('NDEFReader' in window
+          ? '<button class="botao claro" id="gravar">Gravar etiqueta</button>'
+          : '<p>Copie o link e grave com um aplicativo gratuito, como o NFC Tools: ' +
+            'escolha gravar, adicionar registro, URL.</p>' +
+            '<button class="botao claro" id="copiar">Copiar link da etiqueta</button>') +
+        '<p style="margin-top:14px"><a id="ver-etiqueta" href="#">Ver o que a pessoa vai ' +
+        'enxergar</a></p><p class="apoio">Perdeu a etiqueta? Não dá para apagar de longe. ' +
+        'Se mudou telefone ou remédio, grave de novo.</p></div>',
+      depois: () => ligarCartao(pessoa, texto)
     };
   },
 
@@ -350,19 +372,104 @@ const TELAS = {
   },
 
   copia() {
+    const ultima = ultimaCopia();
     return {
       titulo: 'Cópia e outro celular', menu: 'mais',
       corpo: voltar('mais', 'Mais') + '<h1>Cópia e outro celular</h1>' +
-        '<h2>Guardar ou mandar</h2><p>Gera um arquivo com todo o cadastro. Guarde em ' +
-        'lugar seguro ou mande só para quem mora com você.</p>' +
-        '<button class="botao" id="exportar">Gerar cópia</button>' +
-        '<p class="aviso">O arquivo tem telefone, endereço e onde fica a chave, sem ' +
-        'senha. Não mande em grupo.</p>' +
+        '<p>Se o celular sumir ou quebrar, só a cópia traz o cadastro de volta. ' +
+        (ultima ? 'A última foi em ' + dataBr(ultima) + '.'
+          : '<strong>Você ainda não fez nenhuma.</strong>') + '</p>' +
+        '<h2>Fazer uma cópia</h2><form id="proteger">' +
+        '<label>Senha da cópia<small>Pelo menos 8 letras ou números</small>' +
+        '<input id="senha" type="password" minlength="8" required autocomplete="new-password"></label>' +
+        '<label>Repita a senha<input id="senha2" type="password" required autocomplete="new-password"></label>' +
+        '<label class="marca-senha"><input id="mostrar-senha" type="checkbox"><span>Mostrar a senha</span></label>' +
+        '<button class="botao" id="preparar">Preparar cópia com senha</button></form>' +
+        '<div id="pronta" hidden><p><strong>Cópia pronta.</strong> Guarde fora deste ' +
+        'celular ou mande para quem mora com você.</p>' +
+        '<button class="botao" id="entregar">Guardar ou mandar o arquivo</button></div>' +
+        '<p class="aviso">Anote a senha. Sem ela ninguém abre a cópia, nem quem fez o ' +
+        'aplicativo. Não mande a senha junto com o arquivo.</p>' +
+        '<button class="apagar" id="sem-senha">Fazer cópia sem senha</button>' +
         '<h2>Trazer de volta</h2><p>No outro celular, instale o CasaViva, abra esta tela ' +
-        'e escolha o arquivo recebido. O cadastro que estiver aqui é trocado pelo da cópia.</p>' +
-        '<input id="arquivo" type="file" hidden>' +
-        '<button class="botao claro" id="importar">Escolher arquivo</button>',
+        'e escolha o arquivo.</p><input id="arquivo" type="file" hidden>' +
+        '<button class="botao claro" id="importar">Escolher arquivo</button>' +
+        '<form id="abrir" hidden><label style="margin-top:18px">Senha desta cópia' +
+        '<input id="senha-abrir" type="password" required autocomplete="off"></label>' +
+        '<button class="botao" id="abrir-copia">Abrir cópia</button></form>' +
+        '<p style="margin-top:28px"><a href="#perdi">Perdi ou troquei de celular</a></p>',
       depois: ligarCopia
+    };
+  },
+
+  perdi() {
+    return {
+      titulo: 'Perdi ou troquei de celular', menu: 'mais',
+      corpo: voltar('mais', 'Mais') + '<h1>Perdi ou troquei de celular</h1>' +
+        '<h2>Perdi ou fui roubado</h2><ol class="passos">' +
+        '<li>Bloqueie o aparelho pela internet. iPhone: <strong>icloud.com/find</strong>. ' +
+        'Android: <strong>google.com/android/find</strong>.</li>' +
+        '<li>Se não vai recuperar, use a opção de apagar o aparelho nesses mesmos sites.</li>' +
+        '<li>O CasaViva não tem senha própria. Se o celular estava sem bloqueio, quem pegou ' +
+        'pode ler endereço e onde fica a chave.</li>' +
+        '<li>Nesse caso, mude a chave reserva de lugar e avise o vizinho e a família.</li>' +
+        '<li>No celular novo, instale o CasaViva e traga a cópia de volta.</li></ol>' +
+        '<h2>Vou trocar de celular</h2><ol class="passos">' +
+        '<li>No antigo, faça uma <a href="#copia">cópia com senha</a>.</li>' +
+        '<li>No novo, instale o CasaViva e escolha o arquivo.</li>' +
+        '<li>Confira pessoas e telefones no novo.</li>' +
+        '<li>Só então, no antigo, use <a href="#apagar">Apagar todos os dados</a>.</li></ol>' +
+        '<h2>Não tenho cópia</h2><p>Sem cópia não há como recuperar. O cadastro só existia ' +
+        'naquele aparelho. Comece de novo e faça a cópia no mesmo dia. O cartão de papel ' +
+        'ajuda a lembrar alergias, remédios e telefones.</p>'
+    };
+  },
+
+  apagar() {
+    return {
+      titulo: 'Apagar todos os dados', menu: 'mais',
+      corpo: voltar('mais', 'Mais') + '<h1>Apagar todos os dados</h1>' +
+        '<p>Apaga deste aparelho: ' + casa.pessoas.length + ' pessoas, ' +
+        casa.contatos.length + ' contatos, ' + casa.itens.length + ' itens e os dados da ' +
+        'casa. <strong>Não dá para desfazer.</strong></p>' +
+        (ultimaCopia() ? '' : '<p class="aviso">Você ainda não fez cópia. ' +
+          '<a href="#copia" style="color:inherit">Fazer agora</a></p>') +
+        '<p>Isto não apaga cópias já guardadas, cartões impressos nem etiquetas NFC.</p>' +
+        '<form id="formulario"><label>Para confirmar, escreva APAGAR' +
+        '<input name="confirma" required autocomplete="off" autocapitalize="characters"></label>' +
+        '<button class="botao perigo">Apagar tudo</button></form>',
+      depois: () => aoEnviar(({confirma}) => {
+        if (confirma.toUpperCase() !== 'APAGAR') {
+          avisar('Escreva APAGAR para confirmar. Nada foi apagado.');
+          return;
+        }
+        perguntar('Última confirmação: apagar todo o cadastro deste aparelho?', 'Apagar', () => {
+          try {
+            localStorage.removeItem(CHAVE);
+            localStorage.removeItem(CHAVE_COPIA);
+          } catch (erro) {
+            avisar('Não consegui apagar.');
+            return;
+          }
+          casa = null;
+          location.hash = 'inicio';
+          avisar('Todos os dados foram apagados deste aparelho.');
+        });
+      })
+    };
+  },
+
+  fontes() {
+    return {
+      titulo: 'De onde vêm os passos', menu: 'panico',
+      corpo: voltar('panico', 'o Pânico') + '<h1>De onde vêm os passos</h1>' +
+        '<p>Textos revisados em ' + REVISADO + ', com base em orientação pública. São ' +
+        'orientação geral, não curso de primeiros socorros. <strong>Ainda não foram ' +
+        'conferidos por bombeiro nem por profissional de saúde.</strong></p>' +
+        PLANOS.map(plano => '<h3>' + esc(plano.titulo) + '</h3>' + (plano.fontes.length
+          ? plano.fontes.map(f => '<p><a href="' + esc(FONTES[f][1]) + '">' +
+            esc(FONTES[f][0]) + '</a></p>').join('')
+          : '<p class="apoio">Organização da casa, sem fonte técnica.</p>')).join('')
     };
   },
 
@@ -485,9 +592,9 @@ async function entregar(arquivo) {
   if (navigator.canShare && navigator.canShare(pacote)) {
     try {
       await navigator.share(pacote);
-      return;
+      return true;
     } catch (erro) {
-      if (erro.name === 'AbortError') return;
+      if (erro.name === 'AbortError') return false;
     }
   }
   const elo = document.createElement('a');
@@ -495,6 +602,7 @@ async function entregar(arquivo) {
   elo.download = arquivo.name;
   elo.click();
   setTimeout(() => URL.revokeObjectURL(elo.href), 60000);
+  return true;
 }
 
 function desenharCartao(pessoa, texto) {
@@ -561,7 +669,25 @@ function desenharCartao(pessoa, texto) {
   return tela;
 }
 
-function ligarCartao(pessoa, texto, link) {
+function ligarCartao(pessoa, texto) {
+  let link = '';
+  const partes = [...document.querySelectorAll('[data-parte]')];
+  const montar = () => {
+    const recorte = {nome: pessoa.nome};
+    partes.forEach(p => { if (p.checked) recorte[p.dataset.parte] = pessoa[p.dataset.parte]; });
+    link = linkEtiqueta(location.href, recorte, casa.contatos);
+    const etiqueta = etiquetaQueServe(link);
+    $('etiqueta').innerHTML = etiqueta ? 'Compre a etiqueta <strong>' + etiqueta + '</strong>.'
+      : 'Ficou grande demais para a etiqueta. Desmarque alguma coisa.';
+    $('ver-etiqueta').href = link;
+    ($('gravar') || $('copiar')).disabled = !etiqueta;
+  };
+  partes.forEach(p => { p.onchange = montar; });
+  montar();
+  const confirmar = acao => perguntar('Qualquer pessoa que encostar o celular vai ler: ' +
+    ['nome', 'telefones', ...partes.filter(p => p.checked).map(p =>
+      ({alergia: 'alergia', observacao: 'observação'})[p.dataset.parte] || p.dataset.parte)]
+      .join(', ') + '. Continuar?', 'Continuar', acao);
   let imagem = null;
   // Pronta antes do toque, porque o iPhone só compartilha logo após o toque.
   document.fonts.ready.then(() => Promise.all([500, 700].map(peso =>
@@ -572,11 +698,11 @@ function ligarCartao(pessoa, texto, link) {
     entregar(new File([imagem], 'cartao-de-emergencia.png', {type: 'image/png'}));
   };
   $('imprimir').onclick = () => window.print();
-  if ($('copiar')) $('copiar').onclick = () => {
+  if ($('copiar')) $('copiar').onclick = () => confirmar(() => {
     navigator.clipboard.writeText(link).then(() => avisar('Link copiado. Cole no aplicativo gravador.'),
       () => avisar('Não consegui copiar.'));
-  };
-  if ($('gravar')) $('gravar').onclick = async () => {
+  });
+  if ($('gravar')) $('gravar').onclick = () => confirmar(async () => {
     try {
       avisar('Encoste a etiqueta nas costas do celular.');
       await new NDEFReader().write({records: [{recordType: 'url', data: link}]});
@@ -584,28 +710,87 @@ function ligarCartao(pessoa, texto, link) {
     } catch (erro) {
       avisar('Não gravou. Ligue o NFC do celular e use uma etiqueta regravável.');
     }
-  };
+  });
 }
 
 function ligarCopia() {
-  $('exportar').onclick = () => entregar(new File(
-    [JSON.stringify(casa, null, 2)], 'casaviva-copia.txt', {type: 'text/plain'}));
-  $('importar').onclick = () => $('arquivo').click();
-  $('arquivo').onchange = async evento => {
-    const arquivo = evento.target.files[0];
-    evento.target.value = '';
-    if (!arquivo) return;
+  const criptografa = Boolean(window.crypto && crypto.subtle);
+  let arquivo = null;
+  const guardar = async () => {
+    if (await entregar(arquivo)) {
+      try {
+        localStorage.setItem(CHAVE_COPIA, dataLocal(0));
+      } catch (erro) { /* só perde a data */ }
+    }
+  };
+  const criar = conteudo => new File([JSON.stringify(conteudo)],
+    'casaviva-copia.txt', {type: 'text/plain'});
+
+  $('mostrar-senha').onchange = evento => ['senha', 'senha2'].forEach(id => {
+    $(id).type = evento.target.checked ? 'text' : 'password';
+  });
+  $('proteger').onsubmit = async evento => {
+    evento.preventDefault();
+    if (!criptografa) return avisar('Este navegador não consegue proteger a cópia.');
+    if ($('senha').value !== $('senha2').value) {
+      return avisar('As duas senhas estão diferentes.');
+    }
+    $('preparar').disabled = true;
+    $('preparar').textContent = 'Preparando...';
+    arquivo = criar(await COFRE.fechar(casa, $('senha').value));
+    if (!$('proteger')) return;
+    // O envio fica num segundo toque: o iPhone só aceita logo após tocar.
+    $('proteger').hidden = true;
+    $('pronta').hidden = false;
+    $('entregar').focus();
+  };
+  $('entregar').onclick = guardar;
+  $('sem-senha').onclick = () => perguntar('Sem senha, quem receber o arquivo lê telefones, ' +
+    'remédios, endereço e onde fica a chave. Fazer assim mesmo?', 'Fazer sem senha', () => {
+    arquivo = criar(casa);
+    guardar();
+  });
+
+  let fechada = null;
+  const receber = documento => {
     let novo;
     try {
-      novo = conferir(JSON.parse(await arquivo.text()));
+      novo = conferir(documento);
     } catch (erro) {
-      avisar('Este arquivo não é uma cópia do CasaViva. Nada mudou.');
-      return;
+      return avisar('Este arquivo não é uma cópia do CasaViva. Nada mudou.');
     }
-    perguntar('Trocar todo o cadastro deste aparelho pelo da cópia?', 'Trocar', () => {
+    perguntar('A cópia tem ' + novo.pessoas.length + ' pessoas e ' + novo.contatos.length +
+      ' contatos. Trocar o cadastro deste aparelho por ela?', 'Trocar', () => {
       casa = novo;
       if (salvar()) { avisar('Cópia restaurada.'); location.hash = 'inicio'; }
     });
+  };
+  $('importar').onclick = () => $('arquivo').click();
+  $('arquivo').onchange = async evento => {
+    const escolhido = evento.target.files[0];
+    evento.target.value = '';
+    if (!escolhido) return;
+    let documento;
+    try {
+      documento = JSON.parse(await escolhido.text());
+    } catch (erro) {
+      return avisar('Este arquivo não é uma cópia do CasaViva. Nada mudou.');
+    }
+    if (!COFRE.protegida(documento)) return receber(documento);
+    fechada = documento;
+    $('abrir').hidden = false;
+    $('senha-abrir').value = '';
+    $('senha-abrir').focus();
+  };
+  $('abrir').onsubmit = async evento => {
+    evento.preventDefault();
+    $('abrir-copia').disabled = true;
+    try {
+      receber(await COFRE.abrir(fechada, $('senha-abrir').value));
+    } catch (erro) {
+      avisar('Senha errada ou arquivo estragado. Nada mudou.');
+    }
+    if ($('abrir-copia')) $('abrir-copia').disabled = false;
   };
 }
 
@@ -615,12 +800,13 @@ function mostrar() {
   const etiqueta = lerEtiqueta(location.hash);
   let tela;
   if (etiqueta) tela = TELAS.ficha(etiqueta);
-  else if (!casa && !['panico', 'plano', 'instalar', 'feito'].includes(nome)) tela = TELAS.boasvindas();
+  else if (!casa && !['panico', 'plano', 'instalar', 'feito', 'fontes', 'perdi'].includes(nome)) tela = TELAS.boasvindas();
   else if (nome in LISTAS) tela = TELAS.lista(nome);
   else if (nome === 'novo' && a in LISTAS) tela = TELAS.formulario(a);
   else if (nome === 'editar' && a in LISTAS) tela = TELAS.formulario(a, Number(b));
   else if (nome === 'plano' || nome === 'cartao') tela = TELAS[nome](Number(a));
-  else if (['panico', 'casa', 'mais', 'copia', 'instalar', 'feito'].includes(nome)) tela = TELAS[nome]();
+  else if (['panico', 'casa', 'mais', 'copia', 'instalar', 'feito', 'fontes', 'perdi',
+    'apagar'].includes(nome)) tela = TELAS[nome]();
   else tela = TELAS.inicio();
   document.title = tela.titulo + ' - CasaViva';
   document.body.className = tela.classe || '';

@@ -5,9 +5,9 @@
 
 importScripts('fotos.js');
 
-const VERSAO = 'casaviva-2';
+const VERSAO = 'casaviva-3';
 const ARQUIVOS = [
-  './', 'index.html', 'estilo.css', 'icones.js', 'fotos.js', 'cenas.js', 'dados.js', 'qr.js', 'regras.js', 'app.js',
+  './', 'index.html', 'estilo.css', 'icones.js', 'fotos.js', 'cenas.js', 'dados.js', 'qr.js', 'cofre.js', 'regras.js', 'app.js',
   'manifest.webmanifest', 'icones/icone-180.png', 'icones/icone-192.png',
   'icones/icone-512.png', 'fonte/barlow-500.woff2', 'fonte/barlow-600.woff2',
   'fonte/barlow-700.woff2', 'fonte/barlow-800.woff2', 'imagens/iphone-1.png', 'imagens/iphone-2.png',

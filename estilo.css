@@ -264,6 +264,16 @@ pre { background: var(--painel); border: 1px solid var(--linha);
 }
 
 .visita .menu { display: none; }
+input[type="checkbox"] { flex: none; width: 28px; height: 28px; min-height: 0;
+  margin: 0; padding: 0; -webkit-appearance: auto; appearance: auto;
+  accent-color: var(--vermelho); }
+.marca-senha, .marcar label { display: flex; align-items: center; gap: 12px;
+  min-height: 48px; margin: 0 0 8px; }
+.marcar { list-style: none; padding: 0; margin: 0 0 8px; }
+.marcar li:first-child { font-weight: 600; padding: 8px 0; }
+.marcar span { min-width: 0; overflow-wrap: anywhere; }
+.botao.perigo { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+.botao:disabled { opacity: .5; }
 [hidden] { display: none !important; }
 main { padding-top: 1px; }
 .faixa { display: flex; align-items: center; gap: 14px; margin: 20px 0 0;

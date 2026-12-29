@@ -1,6 +1,6 @@
 # CasaViva
 
-<img src="fotos/inicio.jpg" alt="Uma casa vista por dentro, com luz acesa na sala" width="780">
+<img src="fotos/inicio.jpg" alt="Rua à noite, criança na janela e ambulância chegando" width="780">
 
 Eu fiz o CasaViva pensando na hora em que a casa pega a gente de surpresa. Cai a luz, um cano estoura, alguém passa mal. Nessa hora ninguém lembra onde fica o registro, qual é o remédio certo ou para quem ligar primeiro.
 
@@ -12,23 +12,23 @@ Abra o CasaViva aqui: https://klingermachado.github.io/casaviva/
 
 ## A nova cara dele
 
-Nesta versão eu troquei os desenhos por fotos de verdade. A tela de início mostra uma casa, a de pânico mostra a situação de emergência e cada parte do aplicativo ganhou uma imagem que combina com o assunto. Ficou mais fácil de reconhecer onde você está, principalmente para quem não tem muita intimidade com celular.
+Nesta versão eu troquei os desenhos por imagens realistas, com pessoas fictícias. A tela de início mostra o socorro chegando, a de pânico mostra a situação de emergência e cada parte do aplicativo ganhou uma imagem que combina com o assunto. Ficou mais fácil de reconhecer onde você está, principalmente para quem não tem muita intimidade com celular.
 
 <p>
-  <img src="fotos/panico.jpg" alt="Pessoa em situação de emergência em casa" width="380">
-  <img src="fotos/pessoas.jpg" alt="Família reunida em casa" width="380">
+  <img src="fotos/idoso.jpg" alt="Senhor com a mão no peito e familiar ao telefone" width="380">
+  <img src="fotos/crianca.jpg" alt="Criança perdida no shopping" width="380">
 </p>
 
 <p>
-  <img src="fotos/remedios.jpg" alt="Remédios organizados" width="380">
-  <img src="fotos/rotina.jpg" alt="Rotina da casa pela manhã" width="380">
+  <img src="fotos/luz.jpg" alt="Lanterna iluminando o quadro de luz no escuro" width="380">
+  <img src="fotos/documento.jpg" alt="Mãos procurando papéis na gaveta" width="380">
 </p>
 
 ## O que dá para guardar
 
-Dá para cadastrar cada pessoa da casa com foto, tipo sanguíneo, alergias, remédios de uso contínuo e quem deve ser avisado. Dá para anotar onde ficam a caixa de ferramentas, a lanterna, as chaves reservas e tudo aquilo que some justamente quando a gente precisa.
+Dá para cadastrar cada pessoa da casa com alergia, remédio, observação e quem busca, e os contatos na ordem em que devem ser chamados. Dá para anotar onde ficam a caixa de ferramentas, a lanterna, as chaves reservas e tudo aquilo que some justamente quando a gente precisa.
 
-Também tem espaço para a rotina. Remédio da manhã, conta que vence, troca do filtro, essas coisas pequenas que seguram a casa funcionando. Quando algo foge do normal, o botão de pânico mostra os passos em ordem, com telefone grande na tela para ligar sem ficar procurando.
+O que tem data de vencimento, como remédio e garantia, aparece na tela inicial 30 dias antes. Quando algo foge do normal, o botão de pânico mostra os passos em ordem, com telefone grande na tela para ligar sem ficar procurando.
 
 <img src="imagens/panico-animado.gif" alt="A tela de pânico em uso" width="390">
 
@@ -46,29 +46,40 @@ Se quiser só olhar antes de cadastrar, tem uma família inventada lá dentro. D
 
 <p>
   <img src="imagens/uso-1.png" alt="Tela inicial do CasaViva" width="250">
-  <img src="imagens/uso-2.png" alt="Tela de pessoas do CasaViva" width="250">
-  <img src="imagens/uso-3.png" alt="Tela de emergência do CasaViva" width="250">
+  <img src="imagens/uso-2.png" alt="Apagando a família inventada" width="250">
+  <img src="imagens/uso-3.png" alt="Cadastrando as pessoas da casa" width="250">
 </p>
 
-## Etiquetas na casa
+## Cartão e etiqueta de emergência
 
-Uma ideia que eu uso e recomendo é colar etiquetas com código QR ou NFC nos lugares certos. Na caixa de disjuntores, no registro de água, na caixa de remédios. Quem encostar o celular ali cai direto na página daquele assunto, sem precisar abrir o aplicativo e procurar.
+Cada pessoa tem um cartão com alergia, remédio e telefones. Dá para imprimir ou salvar como imagem e deixar na mochila, na carteira e na geladeira. O papel funciona até com o celular descarregado.
 
-Isso ajuda muito quem não mora na casa. Uma visita, um parente ou quem trabalha com você consegue achar a informação na hora, mesmo sem conhecer a casa.
+Quem quiser pode gravar o cartão numa etiqueta NFC. Quem encostar o celular abre o cartão com o botão de ligar. A etiqueta não tem senha: qualquer um que encostar lê. Por isso o aplicativo deixa escolher o que vai nela e avisa quando encontra coisa que não deveria estar ali, como escola, endereço ou documento.
 
 ## Seus dados ficam com você
 
-Nada do que você escreve sai do aparelho. Não tem servidor meu guardando cadastro de ninguém. Por isso mesmo vale fazer a cópia de segurança de vez em quando, na tela de cópia e restauração, e guardar o arquivo num lugar que você lembre. Se trocar de celular, é esse arquivo que leva a sua casa junto.
+Não tem servidor meu guardando cadastro de ninguém. O que você escreve só sai do aparelho se você mandar uma cópia, imprimir um cartão ou gravar uma etiqueta.
+
+- **Cópia com senha.** A cópia de segurança sai criptografada. Anote a senha: sem ela ninguém abre, nem eu.
+- **Perdeu ou trocou de celular?** Tem uma tela que explica o que fazer, passo a passo.
+- **Vai vender ou dar o aparelho?** Dá para apagar todos os dados, com confirmação.
+- **O aplicativo não tem senha própria.** A proteção é o bloqueio do celular. Use um.
+
+## De onde vêm os passos de emergência
+
+Os sete planos foram revisados com base em orientação pública do Ministério da Saúde, do Ministério da Justiça, de Corpos de Bombeiros e de órgãos estaduais. Os links estão no aplicativo, no fim da tela de Pânico.
+
+Eles são orientação geral, não curso de primeiros socorros, e ainda não foram conferidos por bombeiro nem por profissional de saúde. Em emergência, vale o que o atendente do 190, 192 ou 193 disser.
 
 ## Para quem gosta de mexer no código
 
 O CasaViva é feito com páginas simples, sem etapa de construção. É abrir o arquivo index.html e ele roda. As fotos novas ficam na pasta fotos e as telas de exemplo ficam na pasta imagens. Também deixei um guia de como eu programei tudo pelo celular em docs/criar-app-no-celular.md.
 
-Tem testes em Python para conferir se está tudo de pé. Rode python3 testar.py e veja o resultado. Eu fiz e testei muito pelo iPhone, usando o a-Shell, e no Android ele também roda bem pelo Termux para quem quiser mexer.
+Para ver o sistema no próprio celular enquanto mexe, rode `python3 testar.py`. Para conferir se está tudo de pé, rode `node tests/testes.js`. Mudou algum arquivo? Aumente o número da `VERSAO` no `sw.js`, senão quem já instalou continua na versão antiga. Eu fiz e testei muito pelo iPhone, usando o a-Shell, e no Android ele também roda bem pelo Termux para quem quiser mexer.
 
 ## Licença
 
-O código está sob a licença MIT, que está no arquivo LICENSE. Pode usar, estudar e adaptar para a sua casa.
+O código está sob a licença MIT, que está no arquivo LICENSE. A fonte Barlow tem licença própria, em `fonte/LICENCA-OFL.txt`. Pode usar, estudar e adaptar para a sua casa.
 
 Fiz para a minha família e deixo aqui para quem quiser usar na sua também. Se ajudar numa hora difícil, já valeu o trabalho.
 

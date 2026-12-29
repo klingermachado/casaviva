@@ -8,7 +8,8 @@ const path = require('path');
 const raiz = path.join(__dirname, '..');
 const regras = require('../regras.js');
 const QR = require('../qr.js');
-const {PLANOS, EXEMPLO} = require('../dados.js');
+const {PLANOS, EXEMPLO, FONTES} = require('../dados.js');
+const COFRE = require('../cofre.js');
 const SITE = 'https://exemplo.com/casaviva/';
 let total = 0;
 
@@ -47,6 +48,29 @@ teste('planos têm passos e mandam ligar na hora', () => {
   PLANOS.forEach(p => assert.ok(p.passos.length >= 5, p.titulo));
   assert.ok(PLANOS[0].passos.some(p => p.includes('Ligue 190 agora')));
   assert.ok(PLANOS[1].passos[0].includes('Ligue 192'));
+  assert.ok(PLANOS[5].passos[0].includes('Saia já'));
+  PLANOS.forEach(p => {
+    p.fontes.forEach(f => assert.ok(FONTES[f], f));
+    p.passos.forEach(passo => assert.ok(passo.length <= 140, passo));
+  });
+});
+
+teste('disjuntor: perigo vem antes, uma tentativa só e sem insistir', () => {
+  const passos = PLANOS.find(p => p.cenario === 'faltou-luz').passos;
+  const perigo = passos.findIndex(p => /queimado.*Não mexa/.test(p));
+  const religar = passos.findIndex(p => /ligue o disjuntor/.test(p));
+  assert.ok(perigo >= 0 && perigo < religar);
+  assert.ok(/seco/.test(passos[religar]) && /uma vez/.test(passos[religar]));
+  assert.ok(/Não insista/.test(passos[religar + 1]));
+});
+
+teste('avisa dado sensível no cartão', () => {
+  for (const ruim of ['Estuda na escola X', 'Rua das Flores', 'CPF 123', '12345678900']) {
+    assert.ok(regras.dadoSensivel(ruim), ruim);
+  }
+  for (const bom of ['Tem asma, usa óculos', 'dipirona', 'losartana 50 mg', '']) {
+    assert.strictEqual(regras.dadoSensivel(bom), '');
+  }
 });
 
 teste('etiqueta vai e volta sem perder nada', () => {
@@ -116,4 +140,18 @@ teste('QR tem o tamanho certo e recusa texto grande demais', () => {
   assert.strictEqual(QR.matriz('x'.repeat(272)), null);
 });
 
-console.log(total + ' testes passaram');
+(async () => {
+  const c = casa();
+  const fechada = await COFRE.fechar(c, 'senha com ação 1');
+  const arquivo = JSON.stringify(fechada);
+  assert.ok(COFRE.protegida(JSON.parse(arquivo)));
+  assert.ok(!/Maria|dipirona|90000/.test(arquivo));
+  assert.deepStrictEqual(await COFRE.abrir(JSON.parse(arquivo), 'senha com ação 1'), c);
+  await assert.rejects(COFRE.abrir(fechada, 'senha errada'));
+  const mexida = {...fechada, dados: 'AAAA' + fechada.dados.slice(4)};
+  await assert.rejects(COFRE.abrir(mexida, 'senha com ação 1'));
+  assert.notStrictEqual((await COFRE.fechar(c, 'senha com ação 1')).dados, fechada.dados);
+  total++;
+  console.log('ok: cópia com senha abre só com a senha certa');
+  console.log(total + ' testes passaram');
+})().catch(erro => { console.error(erro); process.exit(1); });

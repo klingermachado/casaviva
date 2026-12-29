@@ -130,6 +130,14 @@ function lerEtiqueta(hash) {
   };
 }
 
+// Palavras e números que não deveriam ir para um cartão que qualquer um lê.
+function dadoSensivel(texto) {
+  const achado = String(texto || '').match(new RegExp(
+    '(escola|col[eé]gio|creche|turma|endere[cç]o|\\brua\\b|avenida|bairro|' +
+    'apartamento|\\bapto|\\bcep\\b|\\bcpf\\b|\\brg\\b|senha|chave|\\d{5,})', 'i'));
+  return achado ? achado[0] : '';
+}
+
 // Cada etiqueta perde alguns bytes para o próprio formato.
 function etiquetaQueServe(link) {
   const bytes = new TextEncoder().encode(link).length + 12;
@@ -156,5 +164,5 @@ function semExemplo(casa, exemplo) {
 
 if (typeof module !== 'undefined') {
   module.exports = {VAZIO, CASA, LISTAS, conferir, soNumero, emOrdem, textoCartao,
-    linkEtiqueta, lerEtiqueta, etiquetaQueServe, temExemplo, semExemplo};
+    linkEtiqueta, lerEtiqueta, dadoSensivel, etiquetaQueServe, temExemplo, semExemplo};
 }
